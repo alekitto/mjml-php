@@ -1,7 +1,6 @@
 use ext_php_rs::ffi::{php_stream, php_stream_context, zend_string};
 use std::ffi::{CString, c_char};
 use std::io::Read;
-use std::os::raw::c_int;
 use std::ptr;
 
 unsafe extern "C" {
@@ -13,12 +12,14 @@ unsafe extern "C" {
         context: *mut php_stream_context,
     ) -> *mut php_stream;
 
+    #[cfg_attr(php86, link_name = "php_stream_read")]
     fn _php_stream_read(
         stream: *mut php_stream,
         buf: *mut ::std::os::raw::c_char,
-        count: ::std::os::raw::c_int,
-    ) -> ::std::os::raw::c_int;
+        count: usize,
+    ) -> isize;
 
+    #[cfg_attr(php86, link_name = "php_stream_eof")]
     fn _php_stream_eof(stream: *mut php_stream) -> bool;
 }
 
@@ -49,8 +50,7 @@ impl PhpStream {
 
 impl Read for PhpStream {
     fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
-        let buf_len = c_int::try_from(buf.len()).unwrap();
-        let read = unsafe { _php_stream_read(self.0, buf.as_mut_ptr() as *mut c_char, buf_len) };
+        let read = unsafe { _php_stream_read(self.0, buf.as_mut_ptr() as *mut c_char, buf.len()) };
         if read == -1 {
             if unsafe { _php_stream_eof(self.0) } {
                 Ok(0)
