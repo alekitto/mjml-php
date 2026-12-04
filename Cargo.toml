@@ -7,7 +7,7 @@ edition = "2024"
 crate-type = ["cdylib"]
 
 [dependencies]
-ext-php-rs = "0.16"
+ext-php-rs = "0.16.5"
 mrml = "6"
 
 [profile.release]
