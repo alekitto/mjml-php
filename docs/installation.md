@@ -4,7 +4,7 @@ The `mjml` extension ships as source code and can be built either manually or th
 
 ## Prerequisites
 
-- PHP **8.0+** with development headers (`php-dev`, `php-devel`, etc.).
+- PHP **8.2+** with development headers (`php-dev`, `php-devel`, etc.).
 - [Rust](https://www.rust-lang.org/) with `cargo` available on the `PATH`.
 - Build dependencies required by MRML, including a C toolchain (`build-essential`, `clang`, or similar) and SSL development libraries (`libssl-dev`, `openssl-devel`).
 - `phpize` and `php-config` from your PHP installation.
