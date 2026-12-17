@@ -129,20 +129,18 @@ jobs:
       matrix:
         clang: [ "20" ]
         php-version: [ "8.2", "8.3", "8.4", "8.5", "8.6" ]
-        target: [ aarch64-apple-darwin, x86_64-unknown-linux-gnu, x86_64-unknown-linux-musl, aarch64-unknown-linux-gnu ]
+        target: [ x86_64-unknown-linux-gnu, x86_64-unknown-linux-musl, aarch64-unknown-linux-gnu ]
         phpts: [ "nts", "ts" ]
         include:
           - { rust_channel: stable }
-          - { target: aarch64-apple-darwin, os: macos-latest }
           - { target: x86_64-unknown-linux-gnu, os: ubuntu-22.04 }
           - { target: x86_64-unknown-linux-musl, os: ubuntu-22.04 }
-          - { target: aarch64-unknown-linux-gnu, os: ubuntu-22.04 }
+          - { target: aarch64-unknown-linux-gnu, os: ubuntu-22.04-arm }
         exclude:
-          - { target: aarch64-apple-darwin, phpts: ts }
           - { target: x86_64-unknown-linux-gnu, phpts: ts }
           - { target: aarch64-unknown-linux-gnu, phpts: ts }
 
-    steps:
+    steps: &build-steps
       - name: Checkout
         uses: actions/checkout@v6
 
@@ -157,7 +155,7 @@ jobs:
             ~/.cargo/git/db/
             target/
             ${{ runner.temp }}/llvm-${{ matrix.clang }}
-          key: ${{ matrix.php-version }}-${{ matrix.target }}-${{ matrix.clang }}-${{ matrix.phpts }}-${{ matrix.rust_channel }}-build
+          key: ${{ matrix.php-version }}-${{ runner.arch }}-${{ matrix.target }}-${{ matrix.clang }}-${{ matrix.phpts }}-${{ matrix.rust_channel }}-build
 
       - name: Setup LLVM & Clang
         id: clang
@@ -192,8 +190,10 @@ jobs:
         run: |
           echo "OUTPUT_FILE=lib${{ env.EXTENSION_NAME }}.so" >> $GITHUB_ENV
           echo "LIB_EXT=so" >> $GITHUB_ENV
-          sudo apt-get update
-          sudo apt-get install -y gcc-aarch64-linux-gnu libc6-dev-arm64-cross musl-tools musl-dev
+          if [ "${{ matrix.target }}" = "x86_64-unknown-linux-musl" ]; then
+            sudo apt-get update
+            sudo apt-get install -y musl-tools musl-dev
+          fi
 
       - name: OS Specific Configuration - macOS
         if: runner.os == 'macOS'
@@ -214,9 +214,25 @@ jobs:
           name: php${{ matrix.php-version }}-${{ matrix.phpts }}-${{ matrix.target }}
           path: target/php${{ matrix.php-version }}-${{ matrix.phpts }}-${{ matrix.target }}-${{ env.EXTENSION_NAME }}.${{ env.LIB_EXT }}
 
+  build-macos:
+    # GitHub-hosted macOS runners are often short on capacity, so the macOS
+    # binaries are only built for releases.
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: macos-latest
+    needs: tests
+    strategy:
+      matrix:
+        clang: [ "20" ]
+        php-version: [ "8.2", "8.3", "8.4", "8.5", "8.6" ]
+        target: [ aarch64-apple-darwin ]
+        phpts: [ "nts" ]
+        rust_channel: [ stable ]
+
+    steps: *build-steps
+
   release:
     runs-on: ubuntu-24.04
-    needs: [build-nix, build-windows]
+    needs: [build-nix, build-macos, build-windows]
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'release'
 
     steps:
