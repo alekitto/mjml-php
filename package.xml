@@ -33,6 +33,7 @@
     <notes>First release of MJML extension</notes>
     <contents>
         <dir name="/">
+            <file name="build.rs" role="src" />
             <file name="Cargo.lock" role="src" />
             <file name="Cargo.toml" role="src" />
             <file name="README.md" role="doc" />
@@ -48,7 +49,7 @@
         <required>
             <php>
                 <min>8.0.0</min>
-                <max>8.3.99</max>
+                <max>8.6.99</max>
             </php>
             <pearinstaller>
                 <min>1.4.0</min>

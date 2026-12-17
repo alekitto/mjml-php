@@ -39,6 +39,7 @@ cargo_clean:
 EOF
 
 AC_CONFIG_LINKS([ \
+  build.rs:build.rs \
   Cargo.lock:Cargo.lock \
   Cargo.toml:Cargo.toml \
   src:src \
