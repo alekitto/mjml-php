@@ -25,7 +25,7 @@ This command proxies to `mkdocs serve` using the navigation defined in [`mkdocs.
 
 ## Requirements
 
-- PHP **8.0 or newer** with the development headers (`php-dev`, `php-devel`, or similar).
+- PHP **8.2 or newer** with the development headers (`php-dev`, `php-devel`, or similar).
 - [Rust](https://www.rust-lang.org/) toolchain with **Cargo** available in `PATH` (the build uses `cargo build`).
 - Build dependencies required by MRML, for example `build-essential`, `gcc`, `make`, `libclang-dev`, `openssl`, `libssl-dev`, and `git`.
 - `phpize` and `php-config` from your PHP installation.
